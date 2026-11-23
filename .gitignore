@@ -1,1 +1,14 @@
 .env
+.env.*
+!.env.example
+
+/bin/
+/dist/
+/tmp/
+nova-backups-agent
+*.exe
+*.out
+*.test
+*.rar
+*.log
+.DS_Store

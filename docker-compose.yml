@@ -1,0 +1,13 @@
+services:
+  nova-backups-agent:
+    build: .
+    container_name: nova-backups-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - /var/www/html:/targets/www:ro
+      - agent_workdir:/tmp/nova-backups
+
+volumes:
+  agent_workdir:
