@@ -5,8 +5,10 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
-      - /var/www/html:/targets/www:ro
+      - /home/nova-cachy/novaardiansyah/projects/nova:/targets/www/nova:ro
       - agent_workdir:/tmp/nova-backups
 
 volumes:
