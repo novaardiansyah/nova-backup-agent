@@ -1,9 +1,11 @@
-package scanner
+package tests
 
 import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"nova-backups-agent/internal/scanner"
 )
 
 func TestIsExcluded(t *testing.T) {
@@ -20,7 +22,7 @@ func TestIsExcluded(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		if got := IsExcluded(tc.path, exclusions); got != tc.want {
+		if got := scanner.IsExcluded(tc.path, exclusions); got != tc.want {
 			t.Errorf("IsExcluded(%q) = %v, want %v", tc.path, got, tc.want)
 		}
 	}
@@ -34,7 +36,7 @@ func TestCollectFiles(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(dir, "node_modules", "pkg", "bad.js"), []byte("skip"), 0o644)
 	_ = os.WriteFile(filepath.Join(dir, "debug.log"), []byte("skip"), 0o644)
 
-	files, err := CollectFiles(dir, []string{"node_modules/*", "*.log"})
+	files, err := scanner.CollectFiles(dir, []string{"node_modules/*", "*.log"})
 	if err != nil {
 		t.Fatalf("CollectFiles failed: %v", err)
 	}
