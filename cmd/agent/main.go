@@ -24,10 +24,10 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cli := client.New(cfg.PanelURL, cfg.AgentToken)
+	cli := client.New(cfg.APIEndpoint, cfg.APIKey)
 	r := runner.New(cfg, cli, log)
 
-	log.Info("starting nova-backups-agent", "panel_url", cfg.PanelURL, "poll_interval", cfg.PollInterval.String())
+	log.Info("starting nova-backups-agent", "api_endpoint", cfg.APIEndpoint, "poll_interval", cfg.PollInterval.String())
 	if err := r.Run(ctx); err != nil {
 		log.Error("agent exited with error", "error", err)
 		os.Exit(1)

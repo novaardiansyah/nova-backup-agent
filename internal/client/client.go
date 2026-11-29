@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -18,7 +19,7 @@ type Client struct {
 
 func New(baseURL, token string) *Client {
 	return &Client{
-		baseURL: baseURL,
+		baseURL: strings.TrimRight(baseURL, "/"),
 		token:   token,
 		http:    &http.Client{Timeout: 30 * time.Second},
 	}
@@ -105,12 +106,12 @@ type CompleteTaskRequest struct {
 }
 
 func (c *Client) Heartbeat(ctx context.Context, req HeartbeatRequest) error {
-	return c.postJSON(ctx, "/api/v1/agent/heartbeat", req, nil)
+	return c.postJSON(ctx, "/v1/agent/heartbeat", req, nil)
 }
 
 func (c *Client) ClaimTask(ctx context.Context) (*ClaimedTask, error) {
 	var resp claimResponse
-	if err := c.postJSON(ctx, "/api/v1/agent/tasks/claim", map[string]any{}, &resp); err != nil {
+	if err := c.postJSON(ctx, "/v1/agent/tasks/claim", map[string]any{}, &resp); err != nil {
 		return nil, err
 	}
 	return resp.Task, nil
@@ -123,11 +124,11 @@ func (c *Client) ReportEvent(ctx context.Context, taskUID, leaseToken, eventType
 		"message":     message,
 		"metadata":    metadata,
 	}
-	return c.postJSON(ctx, fmt.Sprintf("/api/v1/agent/tasks/%s/events", taskUID), payload, nil)
+	return c.postJSON(ctx, fmt.Sprintf("/v1/agent/tasks/%s/events", taskUID), payload, nil)
 }
 
 func (c *Client) CompleteTask(ctx context.Context, taskUID string, req CompleteTaskRequest) error {
-	return c.postJSON(ctx, fmt.Sprintf("/api/v1/agent/tasks/%s/complete", taskUID), req, nil)
+	return c.postJSON(ctx, fmt.Sprintf("/v1/agent/tasks/%s/complete", taskUID), req, nil)
 }
 
 func (c *Client) FailTask(ctx context.Context, taskUID, leaseToken, errMsg string) error {
@@ -135,7 +136,7 @@ func (c *Client) FailTask(ctx context.Context, taskUID, leaseToken, errMsg strin
 		"lease_token":   leaseToken,
 		"error_message": errMsg,
 	}
-	return c.postJSON(ctx, fmt.Sprintf("/api/v1/agent/tasks/%s/fail", taskUID), payload, nil)
+	return c.postJSON(ctx, fmt.Sprintf("/v1/agent/tasks/%s/fail", taskUID), payload, nil)
 }
 
 func (c *Client) postJSON(ctx context.Context, path string, body any, out any) error {
